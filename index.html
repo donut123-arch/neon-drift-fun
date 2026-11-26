@@ -6,366 +6,248 @@
 <title>qvelo</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden}
+  html,body{margin:0;height:100%}
   body{
     font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     color:#2b2440;user-select:none;-webkit-user-select:none;
+    background:radial-gradient(120% 110% at 15% 0%,#ffe6f2 0%,#e9f1ff 42%,#f3ecff 72%,#fff7e8 100%);
+    overflow:hidden;
   }
-  #stage{
-    position:relative;width:100vw;height:100vh;overflow:hidden;
-    background:radial-gradient(120% 110% at 15% 0%, #ffe6f2 0%, #e9f1ff 42%, #f3ecff 72%, #fff7e8 100%);
-  }
-  #stage.chaos{animation:sh .35s infinite steps(2)}
-  @keyframes sh{0%{background-position:0 0}100%{background-position:2px 2px}}
-
-  #intro{
-    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:14px;text-align:center;z-index:2;padding:24px;
-    transition:.45s cubic-bezier(.2,.9,.2,1);
-  }
-  #intro.small{
-    inset:auto auto 16px 16px;z-index:9999;flex-direction:row;gap:8px;
-    background:rgba(255,255,255,.92);border:1.5px solid #ffb6d5;border-radius:999px;
-    padding:6px 12px 6px 10px;box-shadow:0 6px 18px rgba(255,120,180,.28);
-  }
-  #intro.small h1{font-size:15px;letter-spacing:-.02em}
-  #intro.small .sub,#intro.small .hint{display:none}
-
-  h1{
-    margin:0;font-size:52px;letter-spacing:-.045em;font-weight:800;transition:.3s;
-    background:linear-gradient(90deg,#ff6fae,#a06bff 55%,#5aa9ff);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
+  /* ---------------- launcher ---------------- */
+  #launcher{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;text-align:center;padding:24px}
+  h1{margin:0;font-size:52px;letter-spacing:-.045em;font-weight:800;
+     background:linear-gradient(90deg,#ff6fae,#a06bff 55%,#5aa9ff);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{margin:0;font-size:13.5px;color:#6b6280;max-width:320px;line-height:1.5}
   .hint{margin:0;font-size:11px;color:#9b93ad;letter-spacing:.08em;text-transform:uppercase}
-
-  #startBtn{
-    font:inherit;font-size:17px;font-weight:750;letter-spacing:-.01em;color:#fff;
-    border:none;cursor:pointer;padding:16px 30px;border-radius:999px;
+  #go{
+    font:inherit;font-size:17px;font-weight:750;color:#fff;border:none;cursor:pointer;
+    padding:16px 30px;border-radius:999px;
     background:linear-gradient(180deg,#ff8dc0,#ff5fa8 60%,#f04a97);
-    box-shadow:0 10px 24px rgba(240,74,151,.42), inset 0 1px 0 rgba(255,255,255,.55);
-    transition:transform .12s, box-shadow .2s;animation:pulse 1.9s ease-in-out infinite;
+    box-shadow:0 10px 24px rgba(240,74,151,.42),inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s;animation:pulse 1.9s ease-in-out infinite
   }
-  #startBtn:hover{transform:translateY(-2px) scale(1.03)}
-  #startBtn:active{transform:scale(.95)}
+  #go:hover{transform:translateY(-2px) scale(1.03)}
+  #go:active{transform:scale(.95)}
   @keyframes pulse{
     0%,100%{box-shadow:0 10px 24px rgba(240,74,151,.42),0 0 0 0 rgba(255,120,180,.5)}
     50%{box-shadow:0 10px 24px rgba(240,74,151,.42),0 0 0 14px rgba(255,120,180,0)}
   }
-  #intro.small #startBtn{font-size:12px;padding:7px 13px;animation:none;box-shadow:0 4px 10px rgba(240,74,151,.35)}
+  #modes{display:flex;gap:6px;margin-top:2px}
+  #modes button{
+    font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    cursor:pointer;padding:6px 11px;border-radius:999px;border:1.5px solid rgba(43,36,64,.18);
+    background:rgba(255,255,255,.7);color:#6b6280
+  }
+  #modes button.on{background:#2b2440;color:#fff;border-color:#2b2440}
+  #stat{margin-top:6px;font-size:11.5px;font-weight:700;color:#8b829c;min-height:16px}
+  #stat b{color:#e8478f;font-variant-numeric:tabular-nums}
+  #warn{display:none;max-width:330px;font-size:11.5px;line-height:1.5;color:#8a3b00;
+    background:#fff3d6;border:1.5px solid #ffd08a;border-radius:10px;padding:9px 12px}
+  #warn.show{display:block}
+  #halt{display:none;font:inherit;font-size:11px;font-weight:800;cursor:pointer;
+    padding:6px 13px;border-radius:999px;border:1.5px solid rgba(43,36,64,.2);background:#fff;color:#2b2440}
+  #halt.show{display:inline-block}
 
-  #hud{
-    position:absolute;top:12px;right:12px;z-index:9998;display:flex;gap:6px;align-items:center;
-    background:rgba(255,255,255,.9);border:1.5px solid rgba(43,36,64,.14);border-radius:999px;
-    padding:5px 6px 5px 12px;font-size:11.5px;font-weight:700;letter-spacing:.02em;
-    box-shadow:0 4px 14px rgba(43,36,64,.1);opacity:0;transition:.3s;pointer-events:none;
-  }
-  #hud.on{opacity:1;pointer-events:auto}
-  #hud b{font-variant-numeric:tabular-nums;color:#e8478f}
-  #hud button{
-    font:inherit;font-size:11px;font-weight:800;cursor:pointer;border-radius:999px;
-    padding:5px 10px;border:1.5px solid rgba(43,36,64,.16);background:#fff;color:#2b2440;
-    transition:transform .2s;
-  }
-  #hud button:hover{background:#fff2f8}
-  #hud #stop.go{background:#2b2440;color:#fff;border-color:#2b2440}
-
-  .popup{
-    position:absolute;top:0;left:0;background:#fff;border:2px solid #2b2440;border-radius:9px;
-    box-shadow:5px 6px 0 rgba(43,36,64,.22);display:flex;flex-direction:column;overflow:hidden;
-    will-change:transform;z-index:5;color:#2b2440;
-  }
-  .popup .bar{
-    height:22px;flex:0 0 22px;display:flex;align-items:center;justify-content:space-between;
-    padding:0 3px 0 7px;cursor:grab;border-bottom:2px solid #2b2440;
-  }
-  .popup .bar:active{cursor:grabbing}
-  .popup .ttl{
-    font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:lowercase;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .popup .x{
-    width:16px;height:15px;flex:0 0 auto;border:1.5px solid #2b2440;background:#fff;
-    border-radius:3px;font-size:11px;line-height:1;font-weight:900;cursor:pointer;padding:0;
-    display:grid;place-items:center;color:#2b2440;font-family:inherit;
-  }
-  .popup .x:hover{background:#ffd7e6}
-  .popup .body{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:6px;padding:6px;text-align:center;
-  }
-  .popup .msg{font-size:12.5px;font-weight:750;line-height:1.25;letter-spacing:-.01em}
-  .popup .ok{
-    font:inherit;font-size:10px;font-weight:800;padding:3px 12px;border-radius:4px;
-    border:1.5px solid #2b2440;background:#ffe6f2;cursor:pointer;color:#2b2440;
-  }
-  .popup .ok:hover{background:#ffc9e2}
-  .popup.loud{border-width:3px;box-shadow:6px 7px 0 rgba(43,36,64,.28)}
-  .popup.loud .msg{font-size:15px;text-transform:lowercase}
-  .popup.shout .msg{font-size:17px;font-weight:900;letter-spacing:-.03em}
+  /* ---------------- popup windows ---------------- */
+  body.is-popup{display:flex;flex-direction:column;overflow:hidden}
+  #frame{flex:1;display:flex;flex-direction:column;border:2px solid #2b2440;overflow:hidden}
+  #bar{height:22px;flex:0 0 22px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 3px 0 7px;border-bottom:2px solid #2b2440;background:#ffd0e4}
+  #ttl{font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:lowercase;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #x{width:16px;height:15px;border:1.5px solid #2b2440;background:#fff;border-radius:3px;
+    font-size:11px;line-height:1;font-weight:900;cursor:pointer;padding:0;color:#2b2440;font-family:inherit}
+  #x:hover{background:#ffd7e6}
+  #body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;padding:8px;text-align:center;background:#fff;overflow:hidden}
+  .msg{font-size:12.5px;font-weight:750;line-height:1.25;letter-spacing:-.01em}
+  .big{font-size:23px;font-weight:900;letter-spacing:-.045em;line-height:1;
+    background:linear-gradient(90deg,#ff6fae,#a06bff);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .ok{font:inherit;font-size:10px;font-weight:800;padding:4px 13px;border-radius:4px;
+    border:1.5px solid #2b2440;background:#ffe6f2;cursor:pointer;color:#2b2440}
+  .ok:hover{background:#ffc9e2}
+  .ok.alt{background:#e6dcff}
+  #foot{margin-top:1px;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:#b3aac2}
 </style>
 </head>
 <body>
-<div id="stage">
-  <div id="intro">
-    <h1>qvelo</h1>
-    <p class="sub">a perfectly normal website</p>
-    <button id="startBtn">Qvelo click me i like you ♡</button>
-    <p class="hint">one click. that's all.</p>
+
+<div id="launcher">
+  <h1>qvelo</h1>
+  <p class="sub">a perfectly normal website</p>
+  <button id="go">Qvelo click me i like you ♡</button>
+  <p class="hint">one click. that's all.</p>
+  <div id="modes">
+    <button data-m="polite">polite</button>
+    <button data-m="idiot" class="on">idiot</button>
+    <button data-m="war">war crime</button>
   </div>
-  <div id="hud">
-    <span>popups <b id="cnt">0</b></span>
-    <button id="mute">sound: on</button>
-    <button id="stop">stop</button>
-  </div>
+  <div id="stat"></div>
+  <div id="warn">Popups are blocked. Click the blocked-popup icon in your address bar, allow popups for this page, then click the button again.</div>
+  <button id="halt">stop the flood</button>
 </div>
 
 <script>
 (function(){
-  const stage    = document.getElementById('stage');
-  const intro    = document.getElementById('intro');
-  const startBtn = document.getElementById('startBtn');
-  const hud      = document.getElementById('hud');
-  const cntEl    = document.getElementById('cnt');
-  const stopBtn  = document.getElementById('stop');
-  const muteBtn  = document.getElementById('mute');
+  var PRESETS = {
+    polite: { ms: 200, roots: 5,  maxDepth: 3 },
+    idiot:  { ms: 10,  roots: 12, maxDepth: 5 },
+    war:    { ms: 10,  roots: 30, maxDepth: 8 }
+  };
 
-  const COLORS = ['#ffd0e4','#d7e8ff','#e6dcff','#d6f5e6','#fff0c2','#ffdcc9','#c9f0ff','#f5d9ff'];
-  const TITLES = ['hello','i like you','popup.exe','hi!!','a notice','very important','qvelo','♡','dont close me','new message','fyi','hey','one more','psst'];
-  const MSGS_A = ['i like you','hi :)','you clicked me','qvelo says hi','look at me','this is fine','♡','hello friend','nice button','i am here now'];
-  const MSGS_B = ['you are an idiot','click me again','haha','why did you click','keep going','more!','youareanidiot','do not resist','ok now what','hello again'];
-  const MSGS_C = ['YOU ARE AN IDIOT','click click click','never ends','hahahaha','qvelo loves you','stop trying','this is your life now','♥ ♥ ♥','popup popup popup','youareanidiot.org'];
+  var qs      = new URLSearchParams(location.search);
+  var isPopup = qs.has('p');
+  var base    = location.href.split('?')[0];
 
-  let active = [], count = 0, timer = null, running = false, raf = null;
-  let mx = -999, my = -999, muted = false, z = 10;
-  const CAP = 130;
+  /* ============ shared helpers ============ */
+  function winFeatures(w, h){
+    var W = screen.availWidth, H = screen.availHeight;
+    var left = Math.max(0, Math.floor(Math.random() * Math.max(1, W - w)));
+    var top  = Math.max(0, Math.floor(Math.random() * Math.max(1, H - h)));
+    return 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top +
+           ',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no';
+  }
 
-  /* ---------- audio ---------- */
-  let ac = null, melodyTimer = null;
-  const SCALE = [523.25,587.33,659.25,783.99,880,1046.5];
+  var TITLES = ['hello','i like you','popup.exe','hi!!','a notice','qvelo','♡',
+                'dont close me','new message','fyi','hey','one more','psst','youareanidiot'];
+  var A = ['i like you','hi :)','you clicked me','qvelo says hi','look at me','this is fine','♡'];
+  var B = ['you are an idiot','click me again','haha','why did you click','keep going','more!'];
+  var C = ['youareanidiot','hahaha','never ends','qvelo loves you','stop trying','this is your life now'];
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 
-  function ensureAudio(){
-    if(!ac){
-      try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  /* ============ POPUP MODE ============ */
+  if(isPopup){
+    document.body.className = 'is-popup';
+    document.title = pick(TITLES);
+
+    var depth = parseInt(qs.get('d') || '1', 10) || 1;
+    var MAXD  = parseInt(qs.get('max') || '5', 10) || 5;
+    var MS    = parseInt(qs.get('ms') || '10', 10) || 10;
+    var kidsWanted = depth < 2 ? 2 : 1;
+    var kids = [], iv = null, made = 0;
+
+    var ttl = pick(TITLES);
+    var shade = ['#ffd0e4','#d7e8ff','#e6dcff','#d6f5e6','#fff0c2','#ffdcc9'][depth % 6];
+
+    document.body.innerHTML =
+      '<div id="frame">' +
+        '<div id="bar" style="background:' + shade + '">' +
+          '<span id="ttl">' + ttl + '</span>' +
+          '<button id="x" title="close">×</button>' +
+        '</div>' +
+        '<div id="body">' +
+          (depth >= 4 ? '<div class="big">youareanidiot</div>' : '') +
+          '<div class="msg">' + (depth >= 4 ? pick(C) : depth >= 2 ? pick(B) : pick(A)) + '</div>' +
+          '<button class="ok" id="k1">OK</button>' +
+          '<button class="ok alt" id="k2">Qvelo click me i like you</button>' +
+          '<div id="foot">depth ' + depth + '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('x').addEventListener('click', function(){ window.close(); });
+
+    function openChild(){
+      if(depth >= MAXD) return false;
+      var w = 200 + Math.floor(Math.random() * 190);
+      var h = 140 + Math.floor(Math.random() * 130);
+      var url = base + '?p=1&d=' + (depth + 1) + '&max=' + MAXD + '&ms=' + MS;
+      var win = null;
+      try{ win = window.open(url, '_blank', winFeatures(w, h)); }catch(e){ return false; }
+      if(!win) return false;
+      kids.push(win);
+      return true;
     }
-    if(ac.state === 'suspended') ac.resume();
-  }
-  function blip(){
-    if(!ac || muted) return;
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'square';
-    o.frequency.value = 300 + Math.random()*700 + Math.min(count,60)*4;
-    g.gain.setValueAtTime(.028, t);
-    g.gain.exponentialRampToValueAtTime(.0001, t + .07);
-    o.connect(g).connect(ac.destination);
-    o.start(t); o.stop(t + .08);
-  }
-  function melody(){
-    if(!ac || muted) return;
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle';
-    o.frequency.value = SCALE[Math.floor(Math.random()*SCALE.length)] / 2;
-    g.gain.setValueAtTime(.02, t);
-    g.gain.exponentialRampToValueAtTime(.0001, t + .22);
-    o.connect(g).connect(ac.destination);
-    o.start(t); o.stop(t + .24);
-  }
 
-  /* ---------- popups ---------- */
-  function spawn(n){
-    n = n || 1;
-    for(let i = 0; i < n; i++){
-      if(active.length > CAP){
-        for(let k = 0; k < 2; k++){
-          const old = active.shift();
-          if(old) old.el.remove();
-        }
+    /* the chain: every tick tries to open one child until quota */
+    if(depth < MAXD){
+      iv = setInterval(function(){
+        if(made >= kidsWanted){ clearInterval(iv); iv = null; return; }
+        if(openChild()) made++;
+      }, MS);
+    }
+
+    document.getElementById('k1').addEventListener('click', function(){
+      for(var i = 0; i < 2; i++) openChild();
+    });
+    document.getElementById('k2').addEventListener('click', function(){
+      for(var i = 0; i < 3; i++) openChild();
+    });
+
+    window.qveloStop = function(){
+      if(iv){ clearInterval(iv); iv = null; }
+      for(var i = 0; i < kids.length; i++){
+        try{ kids[i].qveloStop(); }catch(e){}
       }
-      const tier = Math.floor(count / 45);
-      const w = 148 + Math.random()*115;
-      const h = 96  + Math.random()*76;
-
-      const el = document.createElement('div');
-      el.className = 'popup' + (tier >= 2 ? ' loud' : '') + (tier >= 4 && Math.random() < .5 ? ' shout' : '');
-      el.style.width  = w + 'px';
-      el.style.height = h + 'px';
-
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
-
-      const ttl = document.createElement('span');
-      ttl.className = 'ttl';
-      ttl.textContent = TITLES[Math.floor(Math.random()*TITLES.length)];
-
-      const x = document.createElement('button');
-      x.className = 'x'; x.textContent = '×'; x.title = 'close';
-
-      bar.append(ttl, x);
-
-      const body = document.createElement('div');
-      body.className = 'body';
-
-      const msg = document.createElement('div');
-      msg.className = 'msg';
-      const pool = count > 90 ? MSGS_C : count > 35 ? MSGS_B : MSGS_A;
-      msg.textContent = pool[Math.floor(Math.random()*pool.length)];
-
-      const ok = document.createElement('button');
-      ok.className = 'ok'; ok.textContent = 'OK';
-
-      body.append(msg, ok);
-      el.append(bar, body);
-
-      const W = stage.clientWidth, H = stage.clientHeight;
-      const p = {
-        el, w, h,
-        x: Math.random()*Math.max(1, W - w),
-        y: Math.random()*Math.max(1, H - h),
-        vx: (Math.random() - .5) * 2.2,
-        vy: (Math.random() - .5) * 2.2,
-        r:  (Math.random() - .5) * 9,
-        drag: false, ox: 0, oy: 0
-      };
-      el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + p.r + 'deg)';
-      stage.appendChild(el);
-      active.push(p);
-
-      /* closing one makes two */
-      x.addEventListener('click', function(e){
-        e.stopPropagation();
-        remove(p);
-        spawn(2);
-        count += 2;
-        updateCount();
-      });
-
-      /* OK also makes two */
-      ok.addEventListener('click', function(e){
-        e.stopPropagation();
-        spawn(2);
-        count += 2;
-        updateCount();
-        msg.textContent = MSGS_C[Math.floor(Math.random()*MSGS_C.length)];
-      });
-
-      /* dragging */
-      bar.addEventListener('pointerdown', function(e){
-        e.preventDefault();
-        p.drag = true;
-        p.ox = e.clientX - p.x;
-        p.oy = e.clientY - p.y;
-        el.style.zIndex = ++z;
-        bar.setPointerCapture(e.pointerId);
-      });
-      bar.addEventListener('pointermove', function(e){
-        if(!p.drag) return;
-        p.x = e.clientX - p.ox;
-        p.y = e.clientY - p.oy;
-        clamp(p);
-      });
-      bar.addEventListener('pointerup', function(){ p.drag = false; });
-
-      count++;
-      updateCount();
-      blip();
-    }
-    if(count > 60) stage.classList.add('chaos');
-  }
-
-  function clamp(p){
-    const W = stage.clientWidth - p.w, H = stage.clientHeight - p.h;
-    if(p.x < -20) p.x = -20;
-    if(p.x > W + 20) p.x = W + 20;
-    if(p.y < -20) p.y = -20;
-    if(p.y > H + 20) p.y = H + 20;
-  }
-  function remove(p){
-    p.el.remove();
-    const i = active.indexOf(p);
-    if(i > -1) active.splice(i, 1);
-  }
-  function updateCount(){ cntEl.textContent = count; }
-
-  function loop(){
-    const W = stage.clientWidth, H = stage.clientHeight;
-    for(const p of active){
-      if(!p.drag){
-        p.x += p.vx;
-        p.y += p.vy;
-        if(p.x < 0){ p.x = 0; p.vx *= -1; }
-        if(p.x > W - p.w){ p.x = W - p.w; p.vx *= -1; }
-        if(p.y < 0){ p.y = 0; p.vy *= -1; }
-        if(p.y > H - p.h){ p.y = H - p.h; p.vy *= -1; }
-
-        /* run away from the cursor */
-        const cx = p.x + p.w/2, cy = p.y + p.h/2;
-        const dx = cx - mx, dy = cy - my, d = Math.hypot(dx, dy);
-        if(d < 85 && d > .5){
-          p.x += (dx/d) * 2.6;
-          p.y += (dy/d) * 2.6;
-        }
-        clamp(p);
+    };
+    window.qveloKill = function(){
+      if(iv){ clearInterval(iv); iv = null; }
+      for(var i = 0; i < kids.length; i++){
+        try{ kids[i].qveloKill(); }catch(e){}
+        try{ kids[i].close(); }catch(e){}
       }
-      p.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + p.r + 'deg)';
-    }
-    raf = requestAnimationFrame(loop);
+    };
+    return;
   }
 
-  stage.addEventListener('pointermove', function(e){
-    const r = stage.getBoundingClientRect();
-    mx = e.clientX - r.left;
-    my = e.clientY - r.top;
+  /* ============ LAUNCHER MODE ============ */
+  var cfg = PRESETS.idiot;
+  var opened = 0, total = 0, nulls = 0, running = false;
+  var timer = null, kids = [];
 
-    /* the stop button dodges you */
-    const sb = stopBtn.getBoundingClientRect();
-    const sx = sb.left - r.left + sb.width/2;
-    const sy = sb.top  - r.top  + sb.height/2;
-    if(running && Math.hypot(mx - sx, my - sy) < 55 && Math.random() < .25){
-      stopBtn.style.transform =
-        'translate(' + ((Math.random()-.5)*70) + 'px,' + ((Math.random()-.5)*40) + 'px)';
-    }
+  var stat = document.getElementById('stat');
+  var warn = document.getElementById('warn');
+  var halt = document.getElementById('halt');
+  var goBtn = document.getElementById('go');
+
+  document.getElementById('modes').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    [].forEach.call(this.children, function(c){ c.classList.remove('on'); });
+    b.classList.add('on');
+    cfg = PRESETS[b.dataset.m];
   });
 
-  function begin(){
+  function spawnOne(){
+    var w = 200 + Math.floor(Math.random() * 190);
+    var h = 140 + Math.floor(Math.random() * 130);
+    var url = base + '?p=1&d=1&max=' + cfg.maxDepth + '&ms=' + cfg.ms;
+    var win = null;
+    try{ win = window.open(url, '_blank', winFeatures(w, h)); }catch(e){}
+    if(win){ kids.push(win); opened++; total++; }
+    else { nulls++; if(nulls > 4) warn.classList.add('show'); }
+    stat.innerHTML = 'opened <b>' + total + '</b>';
+    if(opened >= cfg.roots && timer){ clearInterval(timer); timer = null; }
+  }
+
+  function start(){
     if(running) return;
     running = true;
-    ensureAudio();
-    intro.classList.add('small');
-    hud.classList.add('on');
-    if(!raf) loop();
-    timer = setInterval(function(){ spawn(1); }, 100);
-    melodyTimer = setInterval(melody, 270);
-    for(let i = 0; i < 6; i++) setTimeout(function(){ spawn(1); }, i * 90);
+    opened = 0; nulls = 0;
+    halt.classList.add('show');
+    goBtn.textContent = 'more';
+    /* synchronous burst so the gesture allowance is spent on real windows */
+    for(var i = 0; i < Math.min(4, cfg.roots); i++) spawnOne();
+    timer = setInterval(spawnOne, cfg.ms);
   }
 
-  startBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(!running){ begin(); return; }
-    spawn(8);
+  goBtn.addEventListener('click', function(){
+    if(!running) start();
+    else for(var i = 0; i < 3; i++) spawnOne();
   });
 
-  stopBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(running){
-      running = false;
-      clearInterval(timer);
-      clearInterval(melodyTimer);
-      stopBtn.textContent = 'resume';
-      stopBtn.classList.add('go');
-    } else {
-      running = true;
-      timer = setInterval(function(){ spawn(1); }, 100);
-      melodyTimer = setInterval(melody, 270);
-      stopBtn.textContent = 'stop';
-      stopBtn.classList.remove('go');
-    }
-  });
-
-  muteBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    muted = !muted;
-    muteBtn.textContent = 'sound: ' + (muted ? 'off' : 'on');
+  halt.addEventListener('click', function(){
+    if(timer){ clearInterval(timer); timer = null; }
+    running = false;
+    halt.textContent = 'kill them all';
+    halt.onclick = function(){
+      for(var i = 0; i < kids.length; i++){
+        try{ kids[i].qveloKill(); }catch(e){}
+        try{ kids[i].close(); }catch(e){}
+      }
+    };
   });
 })();
 </script>
